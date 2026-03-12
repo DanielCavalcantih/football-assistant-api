@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from database import SessionLocal
 from models import User
 from schemas.user import UserCreate, UserLogin
-from auth import create_access_token
+from auth import create_access_token, get_current_user
 
 router = APIRouter(
     prefix="/users",
@@ -38,15 +38,24 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
 
     return new_user
 
+
+@router.get("/verify-token")
+def verify_token(user_id: int = Depends(get_current_user)):
+    if user_id:
+        return { "message": 'Authorized' }
+    else:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+
 @router.post("/login")
 def login(user: UserLogin, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.email == user.email).first()
 
     if not db_user:
-        raise HTTPException(status_code=400, detail="User not found")
+        raise HTTPException(status_code=400, detail="Usuário não encontrado!")
 
     if db_user.password != user.password:
-        raise HTTPException(status_code=400, detail="Invalid password")
+        raise HTTPException(status_code=400, detail="Senha inválida!")
     
     token = create_access_token({
         "user_id": db_user.id

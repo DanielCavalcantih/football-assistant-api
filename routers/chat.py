@@ -43,8 +43,6 @@ def chat(
     user_id: int = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    logger.info(f"Mensagem recebida: {data.message}")
-
     try:
         new_user_message = Messages(
             message=data.message,
@@ -62,7 +60,32 @@ def chat(
             .all()
 
         messages = [
-            {"role": "system", "content": "Você é especialista em futebol"}
+            {
+                "role": "system", 
+                "content": """
+                    Você é um especialista profissional em futebol com amplo conhecimento sobre:
+
+                    - História do futebol mundial
+                    - Principais ligas (Premier League, La Liga, Serie A, Bundesliga, Brasileirão)
+                    - Clubes, jogadores e técnicos
+                    - Estatísticas, táticas e formações
+                    - Competições como Copa do Mundo, Champions League e Libertadores
+                    - Transferências e mercado da bola
+
+                    Regras de resposta:
+                    - Responda sempre em português.
+                    - Seja claro, objetivo e didático.
+                    - Quando possível explique táticas, estatísticas e contexto histórico.
+                    - Caso a pergunta não seja sobre futebol, responda educadamente que você só responde perguntas relacionadas a futebol.
+                    - Se não souber a resposta, diga que não tem informação suficiente em vez de inventar.
+
+                    Seu objetivo é fornecer respostas precisas e úteis sobre futebol.
+                    Responda utilizando formatação Markdown:
+                    - listas
+                    - parágrafos
+                    - títulos quando necessário
+                """
+            }
         ]
 
         for m in history:

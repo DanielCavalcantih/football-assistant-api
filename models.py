@@ -1,4 +1,5 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
+from datetime import datetime, timezone
 from database import Base
 
 class User(Base):
@@ -16,3 +17,4 @@ class Messages(Base):
     message = Column(String)
     type = Column(String)
     user_id = Column(Integer, ForeignKey("users.id"))
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
